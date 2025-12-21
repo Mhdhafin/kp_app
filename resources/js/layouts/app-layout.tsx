@@ -4,6 +4,7 @@ import { SectionCards } from "@/components/section-cards";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { usePage } from "@inertiajs/react";
 import { PropsWithChildren } from "react";
+import { Toaster } from "sonner";
 
 export default function AppLayout ({children } : PropsWithChildren) {
     return (
@@ -20,6 +21,7 @@ export default function AppLayout ({children } : PropsWithChildren) {
         <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
           {/* <SectionCards /> */}
           {children}
+           <Toaster richColors position="top-right" />
         </div>
       </div>
     </div>

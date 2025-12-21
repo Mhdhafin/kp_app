@@ -3,12 +3,13 @@
 use App\Http\Controllers\AdminPengajuanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\JadwalKelasController;
 use App\Http\Controllers\PengajuanKelasPenggantiController;
 use App\Http\Controllers\RegisterController;
 use Illuminate\Support\Facades\Route;
 
 
-// Route::get('/', fn () => inertia('auth/login'));
+Route::get('/', fn () => inertia('auth/login'));
 
 
 Route::get('/login', [AuthController::class, 'create'])
@@ -24,7 +25,11 @@ Route::post('/logout', [AuthController::class, 'destroy'])
 
 
 
-    Route::get('/dashboard', [DashboardController::class,'index']);
+    // Dashboard universal (akan cek role di controller)
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware('auth')
+    ->name('dashboard.index');
+
 
    Route::middleware(['auth', 'role:mahasiswa'])->group(function () {
       Route::get('/pengajuan-kelas', [PengajuanKelasPenggantiController::class, 'index'])
@@ -37,7 +42,8 @@ Route::post('/logout', [AuthController::class, 'destroy'])
    Route::middleware(['auth', 'role:admin,akademik'])
     ->prefix('admin')
     ->group(function () {
-
+        Route::get('/jadwal-kelas', [JadwalKelasController::class, 'index'])->name('jadwal-kelas.index');
+        Route::post('/jadwal-kelas', [JadwalKelasController::class, 'store'])->name('jadwal-kelas.index');
         Route::get('/pengajuan', [AdminPengajuanController::class, 'index'])
             ->name('admin.pengajuan.index');
 

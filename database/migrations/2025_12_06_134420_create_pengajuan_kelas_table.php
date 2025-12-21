@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('mahasiswa_id')->constrained('mahasiswas')->onDelete('cascade');
             $table->foreignId('mata_kuliah_id')->constrained('mata_kuliahs')->onDelete('cascade');
-            $table->date('tanggal_pengajuan');
             $table->text('alasan');
             $table->date('tanggal_diinginkan');
             $table->time('jam_mulai');

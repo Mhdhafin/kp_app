@@ -16,20 +16,29 @@ class PengajuanKelasPenggantiController extends Controller
      */
      public function index()
     {
-        $mahasiswa = Auth::user()->mahasiswa;
+        $mahasiswa = auth()->user();
 
         if (! $mahasiswa) {
             abort(403, 'Data mahasiswa tidak ditemukan');
         }
 
-        $pengajuan = Pengajuan_kelas::with('mataKuliah')
-            ->where('mahasiswa_id', $mahasiswa->id)
-            ->latest()
-            ->get();
+        // Pengajuan_kelas::with('mataKuliah')
+        //     ->where('mahasiswa_id', $mahasiswa->id)
+        //     ->latest()
+        //     ->get();
+
+        $pengajuan = Pengajuan_kelas::with('mahasiswa','mataKuliah')
+                    ->latest()
+                    ->take(5)
+                    ->get();
 
         $mataKuliah = Mata_kuliah::all();
 
         return Inertia::render('mahasiswa/pengajuan/index', [
+            'breadcrumbs' => [
+                 ['label' => 'Dashboar Mahasiswa', 'url' => route('dashboard.index')],
+                ['label' => 'Ajukan Kelas Pengganti', 'url' => route('pengajuan-kelas.index')],
+                ],
             'pengajuan'  => $pengajuan,
             'mahasiswa'  => $mahasiswa,
             'mataKuliah' => $mataKuliah,
@@ -41,23 +50,26 @@ class PengajuanKelasPenggantiController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'mata_kuliah' => ['required', 'string', 'max:100'],
-            'kelas'       => ['required', 'string', 'max:10'],
-            'alasan'      => ['required', 'string', 'max:255'],
-        ]);
+         $validated = $request->validate([
+        'mata_kuliah_id'    => ['required', 'exists:mata_kuliahs,id'],
+        'tanggal_diinginkan'=> ['required', 'date'],
+        'jam_mulai'         => ['required', 'date_format:H:i'],
+        'jam_selesai'       => ['required', 'date_format:H:i'],
+        'alasan'            => ['required', 'string', 'max:255'],
+    ]);
 
-        Pengajuan_kelas::create([
-            'mahasiswa_id' => Auth::id(),
-            'mata_kuliah'  => $validated['mata_kuliah'],
-            'kelas'        => $validated['kelas'],
-            'alasan'       => $validated['alasan'],
-            'status'       => 'pending',
-        ]);
+    Pengajuan_kelas::create([
+        'mahasiswa_id'      => Auth::user()->mahasiswa->id,
+        'mata_kuliah_id'    => $validated['mata_kuliah_id'],
+        'tanggal_diinginkan'=> $validated['tanggal_diinginkan'],
+        'jam_mulai'         => $validated['jam_mulai'],
+        'jam_selesai'       => $validated['jam_selesai'],
+        'alasan'            => $validated['alasan'],
+        'status'            => 'pending',
+    ]);
 
-        return redirect()
-            ->route('pengajuan-kelas.index')
-            ->with('success', 'Pengajuan kelas berhasil dikirim');
+    return redirect()->route('pengajuan-kelas.index')
+        ->with('success', 'Pengajuan kelas berhasil dikirim');
     }
 
     /**

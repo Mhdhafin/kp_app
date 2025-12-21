@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Link } from "@inertiajs/react"
+import { useState } from "react"
+import { Eye, EyeOff } from "lucide-react"
 
 type LoginFormProps = {
   data: {
@@ -37,7 +39,8 @@ export function LoginForm({
   className,
   ...props
 }: LoginFormProps & React.ComponentProps<"div">) {
-  return (
+  const [showPassword, setShowPassword] = useState(false);
+    return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader>
@@ -55,6 +58,7 @@ export function LoginForm({
                 <Input
                   id="email"
                   type="email"
+                  placeholder="Masukkan Email"
                   value={data.email}
                   onChange={(e) => onChange("email", e.target.value)}
                   required
@@ -66,13 +70,25 @@ export function LoginForm({
 
               <Field>
                 <FieldLabel htmlFor="password">Password</FieldLabel>
+                <div className="relative">
+
                 <Input
                   id="password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Masukkan Password"
                   value={data.password}
                   onChange={(e) => onChange("password", e.target.value)}
                   required
-                />
+                  className="pr-10"
+                  />
+                  <button 
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500"
+                  >
+                    {showPassword ? <EyeOff size={18}/> : <Eye size={18}/> }
+                  </button>
+                  </div>
                 {errors.password && (
                   <p className="text-sm text-red-500">{errors.password}</p>
                 )}

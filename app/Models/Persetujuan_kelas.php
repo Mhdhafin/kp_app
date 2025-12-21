@@ -9,7 +9,7 @@ class Persetujuan_kelas extends Model
     protected $table = 'persetujuan_kelas';
 
     protected $guarded = ['id'];
-
+    
      public function pengajuan()
     {
         return $this->belongsTo(Pengajuan_kelas::class);

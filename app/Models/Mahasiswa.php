@@ -8,17 +8,20 @@ class Mahasiswa extends Model
 {
     protected $table = 'mahasiswas';
 
-    protected $guarded = ['id'];
-
+     protected $fillable = [
+        'user_id',
+        'nama',
+        'nim',
+        'prodi',
+    ];
 
     public function user()
-{
-    return $this->belongsTo(User::class);
-}
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function pengajuan()
     {
-        return $this->hasMany(Pengajuan_kelas::class);
+        return $this->hasMany(Pengajuan_kelas::class, 'mahasiswa_id', 'id');
     }
-    
 }
